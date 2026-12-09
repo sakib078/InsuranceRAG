@@ -335,7 +335,7 @@ question-metric pairs sit at ranks 6–20, retrieved but not ranked high enough 
 model. That is exactly what reordering can buy, and its hard ceiling.
 
 The open question is whether a reranker can collect that without demoting exclusions again.
-Code and full numbers are in `artifacts/rerank.py`.
+Code and full numbers are in `archive/experiments/rerank.py`.
 
 ### An ANN vector index — HNSW or IVFFlat
 

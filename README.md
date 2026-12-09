@@ -60,9 +60,9 @@ What a reranker or a wider retry would have to work with:
 
 | | result | parked in |
 |---|---|---|
-| `ts_rank` sparse | no IDF, so "insurance" outweighed clause numbers: +1 question, −7 | `artifacts/sparse_tsrank.py` |
-| Qwen3-Reranker 0.6B | lost on every metric; 124s/query | `artifacts/rerank.py` |
-| gte-modernbert 150M | lost on every metric; 17s/query | `artifacts/rerank.py` |
+| `ts_rank` sparse | no IDF, so "insurance" outweighed clause numbers: +1 question, −7 | `archive/experiments/sparse_tsrank.py` |
+| Qwen3-Reranker 0.6B | lost on every metric; 124s/query | `archive/experiments/rerank.py` |
+| gte-modernbert 150M | lost on every metric; 17s/query | `archive/experiments/rerank.py` |
 
 Exclusion recall fell as the reranker grew — asked *"does this answer the question"*, a
 cross-encoder prefers the clause granting a benefit to the one cancelling it. Both were measured

@@ -57,8 +57,8 @@ Judges are about 80% of an eval run.
 Live traffic scales linearly. Eval runs are a fixed cost, so at 10,000 questions a month they fall
 from about 40% of the bill to 15–20%.
 
-For comparison, the one server in the [production plan](production_plan.md) is estimated at
-$25–30 a month, so hosting, not the models, is the larger bill.
+Hosting, as planned in the [system design](system_design.md), is $0 on AWS's free tier and about
+$0.30 a month after the free period (image storage, est.), so the models are nearly the whole bill.
 
 ## Checked against the real bill
 
