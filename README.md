@@ -60,7 +60,7 @@ What a reranker or a wider retry would have to work with:
 
 | | result | parked in |
 |---|---|---|
-| `ts_rank` sparse | no IDF, so "insurance" outweighed clause numbers: +1 question, −7 | `archive/experiments/sparse_tsrank.py` |
+| `ts_rank` sparse | no IDF, so "insurance" outweighed clause numbers: +1 question, −7 | git history, `dc16829` |
 | Qwen3-Reranker 0.6B | lost on every metric; 124s/query | `archive/experiments/rerank.py` |
 | gte-modernbert 150M | lost on every metric; 17s/query | `archive/experiments/rerank.py` |
 
@@ -115,14 +115,15 @@ law back, with no signal that the other half exists.
 |---|---|---|
 | Ingestion | Docling for PDF layout, direct DOM walk for e-Laws HTML | built |
 | Chunking | One provision per chunk, never merged across clauses | built |
-| Retrieval | Qwen3-Embedding-0.6B + BM25, fused by RRF → ParadeDB (Postgres + pgvector + pg_search) | built |
+| Retrieval | Qwen3-Embedding-0.6B + BM25, fused by RRF, searched in memory (numpy) | built |
 | Generation | `gpt-oss-120b`, open weights, pay-per-token on Vertex AI (Groq for the first three rows) | built |
 | Agent | LangGraph: planner, mandatory exclusion pass, one bounded retry, guardrails | built |
 | Eval | Own locator-based evaluators + LangSmith judges | built |
 | Next | Public API and deploy | planned |
 
-One Postgres holds the chunks, the embeddings and the BM25 index — rather than a vector
-database beside a search engine.
+No database: the 3,896 chunks and their vectors fit in one 20 MB index, loaded into memory, where
+a search takes milliseconds. It replaced ParadeDB (Postgres + pgvector + BM25) with the same
+retrieval scores.
 
 The retrieval metrics need no API key: they're set arithmetic over clause locators, so
 `run_eval --suite retrieval` reproduces offline. Only generation and the LLM-judged metrics need
@@ -132,21 +133,16 @@ model access: Vertex AI, pay-per-token, about $0.20 per eval run, with free-tier
 
 ```bash
 pip install -e ".[eval,dev]"
-cp .env.example .env          # set IRAG_POSTGRES_DSN — it has no default, by design
-
-docker run -d --name paradedb -p 6025:5432 \
-  -e POSTGRES_USER=... -e POSTGRES_PASSWORD=... -e POSTGRES_DB=... \
-  -v paradedb_data:/var/lib/postgresql paradedb/paradedb:latest
+cp .env.example .env          # model keys; retrieval needs none
 
 python -m scripts.fetch_corpus   # e-Laws HTML; FSRA PDFs are hand-downloaded
 python -m scripts.ingest         # → data/chunks/*.jsonl
-python -m scripts.index --embeddings data/embeddings
-python -m scripts.migrate_bm25   # BM25 index for the sparse channel
+python -m scripts.index          # → data/index/: chunks + vectors
 python -m scripts.ask "is physiotherapy covered after a minor injury?"
 ```
 
-Bulk embedding runs on Colab (`notebooks/embed_colab.ipynb`); indexing inserts the
-precomputed vectors, so no local GPU is needed.
+Bulk embedding runs on Colab (`notebooks/embed_colab.ipynb`); indexing only stacks the
+precomputed vectors from `data/embeddings/`, so no local GPU is needed.
 
 Inspect retrieval without spending a model call:
 
