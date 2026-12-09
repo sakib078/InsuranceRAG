@@ -6,8 +6,9 @@ order: requirements, core entities, API, data flow, high-level design, deep dive
 in this codebase and in what order. It replaces the first plan, now
 `archive/docs/production_plan.md`.
 
-**Decided:** models stay on Google Cloud (Vertex AI); everything else runs on AWS free-tier
-services; the web tier is on at launch; the demo is public, with a daily spending cap.
+**Decided:** models stay on Google Cloud (Vertex AI, with a $10 hard cap); everything else runs on
+AWS free-tier services in `ca-central-1`; the web tier is on at launch; the demo is public, with a
+daily spending cap of $0.15 (≈ 120–180 questions).
 
 ---
 
@@ -29,7 +30,7 @@ streamed answers.
 | quality | target |
 |---|---|
 | Correctness | every answer cites a provision or refuses; golden-set scores stay within noise of today's (0.855 correctness, 0.852 groundedness, 0.730 citation accuracy) |
-| Cost | AWS: $0 on the free tier. Models: never above the daily cap |
+| Cost | AWS: free-tier services only. Models: never above $0.15 a day |
 | Privacy | personal data redacted before any model call or log; traces kept 30 days; no stored keys |
 | Latency | answer within 30 s at p95 once warm (est.) |
 | Availability | demo grade, no SLA; a failed dependency gives a clear error, never an invented answer |
@@ -143,8 +144,8 @@ flowchart LR
 | Index file | S3 (private) | free-tier credits or allowance | under $0.01 a month for ~30 MB (est.) |
 | Models | Vertex AI (Google Cloud) | pay-per-token | capped daily |
 
-New AWS accounts (since July 15, 2025) get up to $200 of credits for 6 months; after that only the
-always-free offers stay free, so ECR and S3 become the only AWS charges (est. ~$0.30 a month).
+This account is on AWS's credit plan, with about 80 days left (to around 2027-02-27). After that only
+the always-free offers stay free, so ECR and S3 become the only AWS charges (est. ~$0.30 a month).
 
 ---
 
@@ -156,7 +157,7 @@ always-free offers stay free, so ECR and S3 become the only AWS charges (est. ~$
 |---|---|
 | **A. Lambda container: encoder + in-memory index** | **recommended.** 16 MB of vectors is searched exactly in milliseconds with numpy, the same ranking as today's exact pgvector search. BM25 moves in-process. One artifact, no database to run, back up or pay for |
 | B. One EC2 instance with ParadeDB (today's plan) | free-tier instances have 1 GB of memory; the encoder plus Postgres need ~4 GB, which is not free |
-| C. RDS free tier + pgvector | RDS supports pgvector but not ParadeDB's BM25 extension, and the encoder still needs a host |
+| C. RDS (managed Postgres) | free only while credits last (~$15 a month after, est.); has pgvector but not ParadeDB's BM25; a Lambda that reaches a private database loses internet access, which Vertex needs, unless a NAT gateway is added (~$33 a month, est.); and the encoder still needs a host |
 | D. Vertex-hosted embeddings | removes the 1.2 GB model, but changes the measured encoder: re-embed and re-measure. Kept as the fallback if cold starts hurt |
 
 What A costs: BM25 scoring changes from ParadeDB's to an in-process library, so the free retrieval
@@ -166,13 +167,13 @@ rows are re-measured before anything ships. Dense results do not change.
 
 - **Cap in dollars, not tokens.** Every model call (planner, answer, web summary) reports its
   tokens; a usage callback prices them and adds them to the request's bill.
-- **Check before, settle after.** Before the agent runs: today's total ≥ cap → 503. After: the real
+- **Check before, settle after.** Before the agent runs: today's total ≥ $0.15 → 503. After: the real
   cost is added with DynamoDB's atomic `ADD`. Overshoot is bounded by the questions already running
   (each ≤ ~$0.003).
 - **Per IP:** a salted hash, not the raw address (an IP is personal information), counted per minute
   and per day; rows expire by TTL.
-- **Backstops:** the Google Cloud budget alert ($5) and an AWS budget alert. WAF rate rules are not
-  in the always-free tier, so the limit lives in the app.
+- **Backstops:** Google Cloud's $10 cap stops all model spend; an AWS budget alert watches the AWS
+  side. WAF rate rules are not in the always-free tier, so the limit lives in the app.
 
 ### 6.3 Calling Vertex AI from AWS without keys
 
@@ -191,6 +192,22 @@ CI deploys the same way: GitHub OIDC to an AWS role. No long-lived key exists an
   scheduled ping every 5 minutes keeps one instance warm for ~1% of the free compute.
 - **If traffic grows:** move the encoder to its own small function, so the long wait on Vertex is
   billed at low memory.
+
+**Loading the encoder fast.** A cold start is mostly the encoder loading, so:
+
+1. **The model ships inside the image.** No download from Hugging Face on a cold start
+   (`HF_HUB_OFFLINE=1`).
+2. **It loads once, when the function starts,** and every later question reuses it.
+3. **It loads in half precision (bf16),** the format it is published in: half the memory and load
+   time of the default. The tiny change in query vectors is checked by step 1's retrieval row.
+4. **The warm-up ping encodes one dummy query,** so a real question is never the model's first.
+5. **CPU threads match the memory size.** Lambda gives about 1 CPU per 1.77 GB; step 3 compares
+   3 GB with 4 GB.
+6. **If it is still slow:** convert the model to ONNX with 8-bit weights. The image drops torch, and
+   loading and encoding get faster. One conversion on Colab, then the retrieval row again.
+
+Not used: SnapStart (no container images) and provisioned concurrency (not free). Lambda allows
+10 s to start; a longer start still works, but finishes during the first question.
 
 ### 6.5 Privacy and retention
 
@@ -269,7 +286,3 @@ Each step ships on its own and is checked before the next.
 
 1. **Replace Postgres everywhere** with the in-memory index (recommended: one backend for local,
    CI and production), or keep Postgres for local work only (two backends to keep in step)?
-2. **Daily cap:** $0.15 (≈ 120–180 questions; at most $4.50 a month, under the $5 alert)?
-3. **AWS account age:** created after July 15, 2025 (credits for 6 months) or before (12-month free
-   tier)? It decides when ECR's ~$0.30 a month starts.
-4. **Region:** `ca-central-1`?
