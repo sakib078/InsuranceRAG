@@ -279,8 +279,8 @@ Unchanged: the agent graph, guardrails, citation verifier, evaluators and golden
 
 Each step ships on its own and is checked before the next.
 
-1. **In-memory search.** Done when the free retrieval rows match today's within noise
-   (agent 0.917 / 0.318 / 0.769). Then the Postgres code goes.
+1. **In-memory search. Done** (`dc16829`). The k=15 and k=25 retrieval rows match exactly; the agent
+   scores 0.917 / 0.364 / 0.769, against 0.917 / 0.318 / 0.769 before. The Postgres code is gone.
 2. **API, page, limits, traces, deadline,** run locally. Done when `/api/ask` works against the
    real agent and tests cover 429, 503 and 504 (DynamoDB mocked).
 3. **Container.** Done when `docker run` answers a question; measure memory and cold start, then

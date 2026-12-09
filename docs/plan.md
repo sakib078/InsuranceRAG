@@ -12,7 +12,7 @@ bottom of this file.
 | Decision | Choice | Why |
 |---|---|---|
 | Corpus | Ontario **auto only** — e-Laws HTML backbone + hand-downloaded FSRA policy forms | Auto has a *regulator-published* standard policy (OAP 1). Home does not — see Deviation 1. |
-| Storage | **One Postgres 16** — pgvector + tsvector/GIN | Chunk text, embeddings, and full-text index in one store. "One Postgres over a vector DB plus a search engine" is a real architecture answer. |
+| Storage | **One Postgres 16** — pgvector + tsvector/GIN | Chunk text, embeddings, and full-text index in one store. "One Postgres over a vector DB plus a search engine" is a real architecture answer. **Amended in Phase 8:** no database. Chunks, vectors and BM25 live in one in-memory index with the same retrieval scores; Postgres is removed. See `docs/system_design.md`. |
 | Ingestion | e-Laws pre-render (HTML) + PyMuPDF (PDF) | Two dialects, one chunk schema. |
 | Agent | LangGraph, exclusion check as a **graph edge** | If the model can skip the exclusion check, eventually it will. |
 | Retrieval | **Two bi-encoders; eval picks the winner** — `Qwen3-Embedding-0.6B` vs `bge-m3`, each with its own family cross-encoder | Both run locally. Published scores disagree, and neither was measured on regulation text — see Deviation 8. **Amended in iteration 2:** the models still run locally, but the eval harness now runs on LangSmith, so reproducing the table needs a key after all. |
@@ -20,6 +20,9 @@ bottom of this file.
 | Gold labels | Clause **locators**, resolved to chunk IDs at eval time | Survives re-chunking, the agent, and corpus growth. |
 
 ## Open decisions
+
+> **Settled in Phase 8:** AWS free tier with models on Vertex AI, and no database to host. See
+> `docs/system_design.md`.
 
 **Deployment target — Azure Container Apps or AWS EC2.** Deliberately open. Both host the same
 docker-compose stack; the difference is what the artifact demonstrates and what it costs to
