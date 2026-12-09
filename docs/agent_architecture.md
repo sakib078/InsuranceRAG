@@ -1,7 +1,7 @@
 # Agent architecture — Phase 7
 
 The build design for the LangGraph agent and the web fallback tier. Decisions and their
-reasoning live in `docs/plan.md`; iteration 1's build record is `docs/RAG_pipleline.md`.
+reasoning live in `docs/plan.md`; iteration 1's build record is `archive/docs/RAG_pipleline.md`.
 **Built and measured; see [Results so far](#results-so-far).** The design is organised by layer, in the order a question moves
 through them. Only two layers are agents (they call an LLM); the rest are tools (plain code) or
 the graph that runs them.

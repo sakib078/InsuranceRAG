@@ -43,7 +43,7 @@ def retrieval_shape() -> str:
     return (
         f"dense {settings.dense_top_k} (w={settings.dense_weight}) + "
         f"sparse {settings.sparse_top_k} (w={settings.sparse_weight}) -> "
-        f"RRF k={settings.rrf_k} (no rerank - see artifacts/rerank.py)"
+        f"RRF k={settings.rrf_k} (no rerank - see archive/experiments/rerank.py)"
     )
 
 
