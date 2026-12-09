@@ -1,26 +1,18 @@
-"""PGVector store: the collection is keyed by encoder so both bake-off indexes coexist."""
+"""The query encoder and the chunk files it searches."""
 
 from __future__ import annotations
 
 import json
-from dataclasses import asdict
 from functools import lru_cache
 from pathlib import Path
-
-from langchain_core.documents import Document
 
 from insurance_rag.config import Encoder, settings
 from insurance_rag.schema import Chunk
 
-__all__ = ["embeddings", "vector_store", "add_chunks", "read_chunks", "to_chunk", "row_id"]
+__all__ = ["embeddings", "read_chunks"]
 
-#: Tuple fields survive JSONB as lists and have to be cast back on the way out.
+#: Tuple fields are stored as JSON lists and have to be cast back on the way in.
 _TUPLE_FIELDS = ("ancestor_path", "defined_terms")
-
-
-def connection_string() -> str:
-    """The DSN PGVector connects on; `.env` already spells out the psycopg3 driver."""
-    return settings.postgres_dsn
 
 
 @lru_cache(maxsize=1)
@@ -38,43 +30,6 @@ def embeddings():
     )
 
 
-def row_id(chunk: Chunk) -> str:
-    """The table's primary key; encoder-prefixed except qwen3, so the frozen index keeps its ids."""
-    if settings.encoder is Encoder.QWEN3:
-        return chunk.chunk_id
-    return f"{settings.encoder}:{chunk.chunk_id}"
-
-
-@lru_cache(maxsize=1)
-def vector_store():
-    """One collection per encoder and chunking - see docs/plan.md, Deviation 8 and Phase 3."""
-    from langchain_postgres import PGVector
-
-    return PGVector(
-        embeddings=embeddings(),
-        collection_name=settings.collection_name,
-        connection=connection_string(),
-        use_jsonb=True,
-    )
-
-
-def to_document(chunk: Chunk) -> Document:
-    """Every `Chunk` field except `text` rides along as metadata so search can rebuild it."""
-    metadata = asdict(chunk)
-    text = metadata.pop("text")
-    for field in _TUPLE_FIELDS:
-        metadata[field] = list(metadata[field])
-    return Document(id=row_id(chunk), page_content=text, metadata=metadata)
-
-
-def to_chunk(doc: Document) -> Chunk:
-    """Inverse of `to_document`; re-validates through `Chunk.__post_init__`."""
-    metadata = {k: v for k, v in doc.metadata.items() if k in Chunk.__slots__}
-    for field in _TUPLE_FIELDS:
-        metadata[field] = tuple(metadata.get(field) or ())
-    return Chunk(text=doc.page_content, **metadata)
-
-
 def read_chunks(path: Path) -> list[Chunk]:
     """Load one `data/chunks/{doc_id}.jsonl` back into validated `Chunk` objects."""
     chunks = []
@@ -86,12 +41,3 @@ def read_chunks(path: Path) -> list[Chunk]:
             record[field] = tuple(record.get(field) or ())
         chunks.append(Chunk(**record))
     return chunks
-
-
-def add_chunks(chunks: list[Chunk], *, batch_size: int = 64) -> int:
-    """Upsert by `chunk_id`, so re-indexing replaces rows instead of duplicating them."""
-    store = vector_store()
-    for start in range(0, len(chunks), batch_size):
-        batch = chunks[start : start + batch_size]
-        store.add_documents([to_document(c) for c in batch], ids=[row_id(c) for c in batch])
-    return len(chunks)

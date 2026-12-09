@@ -1,4 +1,4 @@
-"""The agent's retrieval nodes over the real corpus: needs Postgres and the encoder, no LLM."""
+"""The agent's retrieval nodes over the real corpus: needs the index and the encoder, no LLM."""
 
 from __future__ import annotations
 

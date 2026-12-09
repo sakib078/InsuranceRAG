@@ -8,7 +8,8 @@ in this codebase and in what order. It replaces the first plan, now
 
 **Decided:** models stay on Google Cloud (Vertex AI, with a $10 hard cap); everything else runs on
 AWS free-tier services in `ca-central-1`; the web tier is on at launch; the demo is public, with a
-daily spending cap of $0.15 (≈ 120–180 questions).
+daily spending cap of $0.15 (≈ 120–180 questions); search runs in memory and Postgres is removed
+everywhere (local, CI and production).
 
 ---
 
@@ -160,8 +161,21 @@ the always-free offers stay free, so ECR and S3 become the only AWS charges (est
 | C. RDS (managed Postgres) | free only while credits last (~$15 a month after, est.); has pgvector but not ParadeDB's BM25; a Lambda that reaches a private database loses internet access, which Vertex needs, unless a NAT gateway is added (~$33 a month, est.); and the encoder still needs a host |
 | D. Vertex-hosted embeddings | removes the 1.2 GB model, but changes the measured encoder: re-embed and re-measure. Kept as the fallback if cold starts hurt |
 
-What A costs: BM25 scoring changes from ParadeDB's to an in-process library, so the free retrieval
-rows are re-measured before anything ships. Dense results do not change.
+**Hybrid search without Postgres.** Same two channels, same fusion; only where they run changes.
+
+| | today | in memory |
+|---|---|---|
+| Dense | pgvector, exact cosine over 3,896 rows | one 3,896 × 1,024 matrix; a query is one matrix product, the same exact cosine, so ranks do not change |
+| Keyword (BM25) | ParadeDB index inside Postgres | a BM25 index built from the same chunk text, with ParadeDB's tokenising and settings |
+| Filters (role, document) | SQL `WHERE` | a ready-made yes/no list per role and per document |
+| Fusion | `fuse()`: RRF, dense weight 1.0, keyword 0.7 | unchanged |
+
+All of it is built once by `scripts/index.py` into one index file and loaded when the function
+starts. Each search takes milliseconds; encoding the query is the slow part.
+
+One expected difference: BM25's word statistics come from every row in today's table (4,762, across
+collections), but only from the 3,896 clause chunks in memory. That can move a few ranks, so the
+free retrieval rows are re-measured before anything ships.
 
 ### 6.2 Daily spending cap and rate limit
 
@@ -284,5 +298,4 @@ Each step ships on its own and is checked before the next.
 
 ## 9. Open questions
 
-1. **Replace Postgres everywhere** with the in-memory index (recommended: one backend for local,
-   CI and production), or keep Postgres for local work only (two backends to keep in step)?
+None for now; every decision above is settled.
