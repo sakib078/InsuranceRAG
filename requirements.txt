@@ -16,8 +16,6 @@ anyio==4.15.0
     #   httpx2
     #   langsmith
     #   openai
-asyncpg==0.31.0
-    # via langchain-postgres
 attrs==26.1.0
     # via
     #   aiohttp
@@ -145,7 +143,6 @@ langchain-core==1.7.6
     #   langchain-docling
     #   langchain-huggingface
     #   langchain-openai
-    #   langchain-postgres
     #   langchain-text-splitters
     #   langgraph
     #   langgraph-checkpoint
@@ -156,8 +153,6 @@ langchain-docling==3.0.0
 langchain-huggingface==1.2.2
     # via insurance-rag (pyproject.toml)
 langchain-openai==1.7.4
-    # via insurance-rag (pyproject.toml)
-langchain-postgres==0.0.17
     # via insurance-rag (pyproject.toml)
 langchain-protocol==0.0.21
     # via
@@ -214,9 +209,7 @@ numpy==2.5.2
     #   insurance-rag (pyproject.toml)
     #   docling-slim
     #   langchain-community
-    #   langchain-postgres
     #   pandas
-    #   pgvector
     #   scikit-learn
     #   scipy
     #   sentence-transformers
@@ -237,10 +230,6 @@ packaging==26.3
     #   transformers
 pandas==3.0.5
     # via docling-core
-pgvector==0.3.6
-    # via
-    #   insurance-rag (pyproject.toml)
-    #   langchain-postgres
 pillow==12.3.0
     # via
     #   docling-core
@@ -253,14 +242,6 @@ propcache==0.5.2
     # via
     #   aiohttp
     #   yarl
-psycopg==3.3.5
-    # via
-    #   insurance-rag (pyproject.toml)
-    #   langchain-postgres
-psycopg-binary==3.3.5
-    # via psycopg
-psycopg-pool==3.3.1
-    # via langchain-postgres
 pyasn1==0.6.5
     # via pyasn1-modules
 pyasn1-modules==0.4.2
@@ -365,7 +346,6 @@ sqlalchemy==2.0.52
     # via
     #   langchain-classic
     #   langchain-community
-    #   langchain-postgres
 sympy==1.14.0
     # via torch
 tabulate==0.10.0
@@ -430,7 +410,6 @@ typing-extensions==4.16.0
     #   langchain-protocol
     #   langsmith
     #   openai
-    #   psycopg-pool
     #   pydantic
     #   pydantic-core
     #   sentence-transformers
@@ -442,9 +421,7 @@ typing-inspection==0.4.4
     #   pydantic
     #   pydantic-settings
 tzdata==2026.3
-    # via
-    #   pandas
-    #   psycopg
+    # via pandas
 urllib3==2.7.0
     # via requests
 uuid-utils==0.17.0

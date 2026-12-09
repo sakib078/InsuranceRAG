@@ -5,8 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from insurance_rag.config import settings
-from insurance_rag.retrieval.sparse import search_sparse
-from insurance_rag.retrieval.store import to_chunk, vector_store
+from insurance_rag.retrieval.memory import search_dense, search_sparse
 from insurance_rag.schema import Chunk, ChunkRole
 
 __all__ = ["search_corpus", "search_hybrid", "search_with_scores", "fuse", "Hit"]
@@ -21,18 +20,6 @@ class Hit:
     score: float  # reciprocal rank fusion
 
 
-def _filter(role_filter, doc_filter) -> dict | None:
-    """PGVector JSONB filter; `None` means search the whole collection."""
-    clauses = []
-    if role_filter:
-        clauses.append({"chunk_role": {"$in": [str(r) for r in role_filter]}})
-    if doc_filter:
-        clauses.append({"doc_id": {"$in": list(doc_filter)}})
-    if not clauses:
-        return None
-    return clauses[0] if len(clauses) == 1 else {"$and": clauses}
-
-
 def search_with_scores(
     query: str,
     *,
@@ -41,10 +28,7 @@ def search_with_scores(
     k: int = settings.dense_top_k,
 ) -> list[tuple[Chunk, float]]:
     """Cosine distance, so lower is closer. Dense only - the rank diagnosis tooling reads this."""
-    hits = vector_store().similarity_search_with_score(
-        query, k=k, filter=_filter(role_filter, doc_filter)
-    )
-    return [(to_chunk(doc), score) for doc, score in hits]
+    return search_dense(query, role_filter=role_filter, doc_filter=doc_filter, k=k)
 
 
 def fuse(

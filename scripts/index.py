@@ -1,70 +1,58 @@
-"""Index data/chunks/*.jsonl into pgvector, embedding here or from `--embeddings DIR`."""
+"""Build the search index from data/chunks/*.jsonl and their Colab vectors into data/index/."""
 
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
 
-from insurance_rag.config import Chunking, settings
-from insurance_rag.retrieval.store import (
-    add_chunks,
-    connection_string,
-    read_chunks,
-    row_id,
-    to_document,
-    vector_store,
-)
-from insurance_rag.schema import Chunk
+import numpy as np
+
+from insurance_rag.config import DATA_DIR, Chunking, settings
+from insurance_rag.retrieval.memory import CHUNKS_FILE, VECTORS_FILE, Index, index_path
+from insurance_rag.retrieval.store import read_chunks
 
 
-def add_precomputed(chunks: list[Chunk], path: Path) -> None:
-    """Insert GPU-computed vectors, keyed to chunks by id so a stale .npz cannot slip through."""
-    import numpy as np
-
+def load_vectors(path: Path, chunk_ids: list[str]) -> np.ndarray:
+    """One document's vectors, keyed to its chunks by id so a stale .npz cannot slip through."""
     with np.load(path) as data:
         ids, vectors = list(data["ids"]), data["vectors"]
-    if ids != [c.chunk_id for c in chunks]:
+    if ids != chunk_ids:
         raise SystemExit(f"{path.name}: ids do not match {path.stem}.jsonl - re-run the notebook")
-
-    documents = [to_document(c) for c in chunks]
-    vector_store().add_embeddings(
-        texts=[d.page_content for d in documents],
-        embeddings=vectors.tolist(),
-        metadatas=[d.metadata for d in documents],
-        ids=[row_id(c) for c in chunks],
-    )
+    return vectors.astype(np.float32)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--doc-id", help="index one document instead of the whole corpus")
-    parser.add_argument("--embeddings", type=Path, help="directory of {doc_id}.npz from Colab")
+    parser.add_argument("--embeddings", type=Path, default=DATA_DIR / "embeddings",
+                        help="directory of {doc_id}.npz from notebooks/embed_colab.ipynb")
     parser.add_argument("--chunking", choices=("clause", "uniform"), default="clause")
     args = parser.parse_args()
-
-    # Choose the corpus before anything opens the store; both are cached per process.
     settings.chunking = Chunking(args.chunking)
 
-    pattern = f"{args.doc_id}.jsonl" if args.doc_id else "*.jsonl"
-    chunks_dir = settings.chunks_dir
-    paths = sorted(p for p in chunks_dir.glob(pattern) if not p.name.startswith("_"))
+    paths = sorted(p for p in settings.chunks_dir.glob("*.jsonl") if not p.name.startswith("_"))
     if not paths:
-        raise SystemExit(f"no chunk files matching {pattern} in {chunks_dir}")
+        raise SystemExit(f"no chunk files in {settings.chunks_dir}")
 
-    print(f"collection {settings.collection_name} -> {connection_string()}")
-    total = 0
+    lines, chunks, vectors = [], [], []
     for path in paths:
-        chunks = read_chunks(path)
-        if args.embeddings:
-            npz = args.embeddings / f"{path.stem}.npz"
-            if not npz.exists():
-                raise SystemExit(f"missing {npz} - embed it in the notebook first")
-            add_precomputed(chunks, npz)
-        else:
-            add_chunks(chunks)
-        total += len(chunks)
-        print(f"{path.stem:<40} {len(chunks):>5} chunks")
-    print(f"{'TOTAL':<40} {total:>5} chunks")
+        npz = args.embeddings / f"{path.stem}.npz"
+        if not npz.exists():
+            raise SystemExit(f"missing {npz} - embed it in the notebook first")
+        doc_chunks = read_chunks(path)
+        vectors.append(load_vectors(npz, [c.chunk_id for c in doc_chunks]))
+        chunks += doc_chunks
+        lines += [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        print(f"{path.stem:<40} {len(doc_chunks):>5} chunks")
+
+    matrix = np.vstack(vectors)
+    matrix /= np.linalg.norm(matrix, axis=1, keepdims=True)
+    Index.build(chunks, matrix)  # fails here, not at serving time, if anything is off
+
+    out = index_path()
+    out.mkdir(parents=True, exist_ok=True)
+    np.save(out / VECTORS_FILE, matrix)
+    (out / CHUNKS_FILE).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"{'TOTAL':<40} {len(chunks):>5} chunks -> {out}")
 
 
 if __name__ == "__main__":

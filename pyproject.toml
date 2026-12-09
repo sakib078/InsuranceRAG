@@ -20,11 +20,7 @@ dependencies = [
     "langchain-huggingface>=0.1",
     "sentence-transformers>=3.3",
     "torch>=2.6",
-    "numpy>=1.26",                  # reads the precomputed .npz in scripts/index.py
-    # storage - one Postgres: pgvector for dense, ParadeDB BM25 for sparse
-    "langchain-postgres>=0.0.13",
-    "psycopg[binary]>=3.2",
-    "pgvector>=0.3.6",
+    "numpy>=1.26",                  # the in-memory index: vectors and BM25
     # generation - open-weight models on OpenAI-compatible endpoints
     "langchain-openai>=0.2",
     # config

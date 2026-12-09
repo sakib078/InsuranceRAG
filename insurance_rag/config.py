@@ -47,11 +47,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_prefix="IRAG_", extra="ignore")
 
     encoder: Encoder = Encoder.QWEN3
-    #: clause | uniform; switches the chunk directory and pgvector collection together.
+    #: clause | uniform; switches the chunk directory and index folder together.
     chunking: Chunking = Chunking.CLAUSE
-
-    # --- storage (no DSN default; credentials live in .env only) ---
-    postgres_dsn: str = Field(..., description="psycopg3 DSN, e.g. postgresql+psycopg://...")
 
     # --- retrieval knobs (every one of these is an eval variable) ---
     dense_top_k: int = 50
@@ -107,6 +104,9 @@ class Settings(BaseSettings):
     web_min_relevance: float = 0.3  # share of the question's terms a web result must contain
     web_summary: bool = False  # a plain-language model summary above the web passages
     web_summary_model: str = "gemini/models/gemini-3.1-flash-lite"  # free tier unless .env sets it
+
+    # --- search index, written by scripts/index.py ---
+    index_dir: Path = DATA_DIR / "index"
 
     # --- tracing ---
     trace_log_path: Path = DATA_DIR / "traces.jsonl"
