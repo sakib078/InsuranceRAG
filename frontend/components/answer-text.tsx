@@ -32,7 +32,7 @@ export function AnswerText({ text, citations, onCite }: Props) {
             onClick={() => onCite(hit)}
             title={citations[hit].locator}
             aria-label={`Source ${hit + 1}: ${citations[hit].locator}`}
-            className="mx-0.5 inline-flex h-5 min-w-5 -translate-y-px items-center justify-center rounded-md bg-primary/10 px-1.5 align-middle text-xs font-semibold text-primary transition hover:bg-primary hover:text-primary-foreground"
+            className="relative mx-0.5 inline-flex h-5 min-w-5 -translate-y-px after:absolute after:-inset-3 after:content-[''] items-center justify-center rounded-md bg-primary/10 px-1.5 align-middle text-xs font-semibold text-primary transition hover:bg-primary hover:text-primary-foreground"
           >
             {hit + 1}
           </button>,
@@ -45,7 +45,7 @@ export function AnswerText({ text, citations, onCite }: Props) {
   }
 
   return (
-    <div className="space-y-3 text-[15px] leading-7">
+    <div className="space-y-3 text-[15px] leading-7 [overflow-wrap:anywhere]">
       {text.split(/\n{2,}/).map((paragraph, p) => (
         <p key={p}>{render(paragraph, p)}</p>
       ))}

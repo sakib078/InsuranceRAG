@@ -23,12 +23,12 @@ export function WebResults({ web }: { web: WebBlock }) {
       {web.summary && <p className="rounded-md bg-card p-3 text-sm leading-6">{web.summary}</p>}
       <ul className="space-y-2">
         {web.results.map((r) => (
-          <li key={r.url} className="rounded-md border bg-card p-3">
+          <li key={r.url} className="rounded-md border bg-card p-3 [overflow-wrap:anywhere]">
             <a
               href={r.url}
               target="_blank"
               rel="noreferrer nofollow"
-              className="font-medium text-primary hover:underline"
+              className="inline-block py-1 font-medium text-primary hover:underline"
             >
               {r.title}
             </a>
