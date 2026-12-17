@@ -1,17 +1,11 @@
 "use client";
 
-import { ArrowUp, Loader2, Lock } from "lucide-react";
+import { ArrowUp, Loader2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { MAX_QUESTION } from "@/lib/types";
-
-const EXAMPLES = [
-  "Is physiotherapy covered after a minor injury?",
-  "When can an insurer refuse to pay income replacement benefits?",
-  "How long do I have to apply for accident benefits?",
-];
 
 interface Props {
   busy: boolean;
@@ -19,72 +13,72 @@ interface Props {
   onAsk: (question: string) => void;
 }
 
-/** The question box: 500-character limit, Enter to send, example questions. */
-export function AskForm({ busy, waitSeconds, onAsk }: Props) {
+/** The question box docked at the bottom: 500-character limit, Enter to send, empties once sent. */
+export function Composer({ busy, waitSeconds, onAsk }: Props) {
   const [question, setQuestion] = useState("");
   const trimmed = question.trim();
   const blocked = busy || waitSeconds > 0;
 
   function submit(event?: FormEvent) {
     event?.preventDefault();
-    if (!blocked && trimmed) onAsk(trimmed);
+    if (blocked || !trimmed) return;
+    onAsk(trimmed);
+    setQuestion("");
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3">
-      <div className="rounded-xl border bg-card shadow-sm transition focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20">
-        <label htmlFor="question" className="sr-only">
-          Your question
-        </label>
-        <Textarea
-          id="question"
-          value={question}
-          maxLength={MAX_QUESTION}
-          onChange={(e) => setQuestion(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              submit();
-            }
-          }}
-          placeholder="Ask about Ontario auto insurance, e.g. what accident benefits cover after a minor injury"
-          className="min-h-28 resize-none border-0 bg-transparent px-4 pt-4 text-base shadow-none focus-visible:ring-0 md:text-base"
-        />
-        <div className="flex items-center justify-between gap-3 border-t px-4 py-2.5">
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Lock className="size-3 shrink-0" />
-            Leave out names and policy or claim numbers. They are removed before any model sees
-            your question.
+    <div className="sticky bottom-0 z-10 bg-gradient-to-t from-background from-70% to-background/0 pt-4">
+      <form
+        onSubmit={submit}
+        className="mx-auto w-full max-w-3xl px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
+      >
+        <div className="flex items-end gap-2 rounded-2xl border bg-card p-2 shadow-sm transition focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20">
+          <label htmlFor="question" className="sr-only">
+            Your question
+          </label>
+          <Textarea
+            id="question"
+            rows={1}
+            value={question}
+            maxLength={MAX_QUESTION}
+            onChange={(e) => setQuestion(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                submit();
+              }
+            }}
+            placeholder="Ask a question about Ontario auto insurance"
+            className="max-h-40 min-h-11 flex-1 resize-none border-0 bg-transparent px-2 py-2.5 text-base shadow-none focus-visible:ring-0 md:text-base"
+          />
+          <Button
+            type="submit"
+            size="icon"
+            disabled={blocked || !trimmed}
+            aria-label={waitSeconds > 0 ? `Wait ${waitSeconds} seconds` : "Send"}
+            className="size-11 shrink-0 rounded-xl"
+          >
+            {busy ? (
+              <Loader2 className="animate-spin" />
+            ) : waitSeconds > 0 ? (
+              <span className="text-xs tabular-nums">{waitSeconds}s</span>
+            ) : (
+              <ArrowUp />
+            )}
+          </Button>
+        </div>
+        <div className="mt-1.5 flex items-start justify-between gap-3 px-1 text-xs leading-5 text-muted-foreground">
+          <p>
+            Each question is answered on its own, so include the details each time. Leave out
+            names and policy or claim numbers.
           </p>
-          <div className="flex shrink-0 items-center gap-3">
-            <span className="text-xs tabular-nums text-muted-foreground">
+          {question.length > 0 && (
+            <span className="shrink-0 tabular-nums">
               {question.length}/{MAX_QUESTION}
             </span>
-            <Button type="submit" disabled={blocked || !trimmed}>
-              {busy ? <Loader2 className="animate-spin" /> : <ArrowUp />}
-              {waitSeconds > 0 ? `Wait ${waitSeconds}s` : "Ask"}
-            </Button>
-          </div>
+          )}
         </div>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {EXAMPLES.map((example) => (
-          <Button
-            key={example}
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={blocked}
-            className="h-auto rounded-full py-1.5 font-normal whitespace-normal text-muted-foreground"
-            onClick={() => {
-              setQuestion(example);
-              onAsk(example);
-            }}
-          >
-            {example}
-          </Button>
-        ))}
-      </div>
-    </form>
+      </form>
+    </div>
   );
 }
