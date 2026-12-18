@@ -1,12 +1,13 @@
 "use client";
 
-import { BookOpen, ExternalLink, MessageSquareText, TriangleAlert } from "lucide-react";
+import { BookOpen, ExternalLink, MessageSquareText } from "lucide-react";
 import { useEffect } from "react";
 
 import { Answer } from "@/components/answer";
 import { ErrorNotice, Loading } from "@/components/status";
 import type { AskError } from "@/lib/api";
 import { LIMITS } from "@/lib/copy";
+import { CARD, LABEL } from "@/lib/styles";
 import type { AskResponse } from "@/lib/types";
 
 export interface Turn {
@@ -34,12 +35,9 @@ export function LimitsNotice() {
   return (
     <p
       role="note"
-      className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-950"
+      className="rounded-2xl border border-sand bg-white/70 px-4 py-2.5 text-sm leading-6 text-stone"
     >
-      <TriangleAlert className="mt-1 size-4 shrink-0 text-amber-600" />
-      <span>
-        <span className="font-semibold">{LIMITS.title}</span> {LIMITS.body}
-      </span>
+      <span className="font-semibold text-ink">{LIMITS.title}</span> {LIMITS.body}
     </p>
   );
 }
@@ -55,7 +53,7 @@ export function EmptyChat({ onAsk }: { onAsk: (question: string) => void }) {
         <ul className="flex flex-col items-center gap-2 text-sm text-muted-foreground sm:flex-row sm:justify-center sm:gap-5">
           {YOU_GET.map(({ icon: Icon, text }) => (
             <li key={text} className="flex items-center gap-2">
-              <Icon className="size-4 text-primary" />
+              <Icon className="size-4 text-gold" />
               {text}
             </li>
           ))}
@@ -67,11 +65,9 @@ export function EmptyChat({ onAsk }: { onAsk: (question: string) => void }) {
             key={example}
             type="button"
             onClick={() => onAsk(example)}
-            className="rounded-xl border bg-card p-4 text-left text-sm leading-6 shadow-xs transition hover:border-primary/40 hover:bg-accent"
+            className={`${CARD} p-5 text-left text-[15px] leading-6 transition hover:-translate-y-0.5 hover:border-gold-soft`}
           >
-            <span className="mb-1 block text-xs font-medium text-muted-foreground">
-              Try asking
-            </span>
+            <span className={`${LABEL} mb-2 block text-gold`}>Try asking</span>
             {example}
           </button>
         ))}
@@ -101,7 +97,7 @@ export function Thread({ turns, elapsed, wait }: ThreadProps) {
     <ol className="space-y-8">
       {turns.map((turn) => (
         <li key={turn.id} id={`turn-${turn.id}`} className="scroll-mt-20 space-y-3">
-          <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-[15px] leading-6 break-words whitespace-pre-wrap text-primary-foreground">
+          <p className="ml-auto w-fit max-w-[85%] rounded-[22px] rounded-br-md bg-sun/60 px-4 py-2.5 text-[15px] leading-6 break-words whitespace-pre-wrap text-ink">
             {turn.question}
           </p>
           {turn.status === "loading" && <Loading seconds={elapsed} />}

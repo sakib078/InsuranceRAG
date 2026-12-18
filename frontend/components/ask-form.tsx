@@ -32,7 +32,7 @@ export function Composer({ busy, waitSeconds, onAsk }: Props) {
         onSubmit={submit}
         className="mx-auto w-full max-w-3xl px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
       >
-        <div className="flex items-end gap-2 rounded-2xl border bg-card p-2 shadow-sm transition focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20">
+        <div className="flex items-end gap-2 rounded-[28px] bg-white p-1.5 pl-3 shadow-[0_24px_48px_-24px_rgba(10,10,10,0.3)] ring-1 ring-ink/5 transition focus-within:ring-2 focus-within:ring-gold-soft">
           <label htmlFor="question" className="sr-only">
             Your question
           </label>
@@ -56,7 +56,7 @@ export function Composer({ busy, waitSeconds, onAsk }: Props) {
             size="icon"
             disabled={blocked || !trimmed}
             aria-label={waitSeconds > 0 ? `Wait ${waitSeconds} seconds` : "Send"}
-            className="size-11 shrink-0 rounded-xl"
+            className="size-11 shrink-0 rounded-full ring-1 ring-ink/10"
           >
             {busy ? (
               <Loader2 className="animate-spin" />

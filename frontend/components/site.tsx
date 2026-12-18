@@ -1,9 +1,10 @@
 "use client";
 
-import { Ellipsis, LogOut, Scale, SquarePen } from "lucide-react";
+import { Ellipsis, LogOut, SquarePen } from "lucide-react";
 import { DropdownMenu, Popover } from "radix-ui";
 import { useEffect } from "react";
 
+import { Logo } from "@/components/landing/logo";
 import { Button } from "@/components/ui/button";
 import { health } from "@/lib/api";
 
@@ -12,43 +13,33 @@ interface HeaderProps {
   onLogout: () => void;
 }
 
-/** Name on the left; New chat and Log out on the right, Log out in a ⋯ menu on phones. */
+/** The Coverage logo on the left; New chat and Log out on the right, Log out in a ⋯ menu on phones. */
 export function SiteHeader({ onNewChat, onLogout }: HeaderProps) {
   useEffect(() => {
     health().catch(() => undefined);
   }, []);
 
   return (
-    <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <Scale className="size-4" />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm leading-none font-semibold">InsuranceRAG</p>
-            <p className="mt-1 truncate text-xs text-muted-foreground">
-              Ontario auto insurance rules
-            </p>
-          </div>
-        </div>
+    <header className="sticky top-0 z-20 border-b border-ink/5 bg-cream/85 backdrop-blur-lg">
+      <div className="mx-auto flex h-16 max-w-3xl items-center justify-between gap-3 px-4">
+        <Logo />
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <Button
             variant="ghost"
             onClick={onNewChat}
-            className="pointer-coarse:h-11 max-sm:size-11 max-sm:px-0"
+            className="rounded-full pointer-coarse:h-11 max-sm:size-11 max-sm:px-0"
           >
             <SquarePen />
             <span className="max-sm:sr-only">New chat</span>
           </Button>
-          <Button variant="outline" onClick={onLogout} className="pointer-coarse:h-11 max-sm:hidden">
+          <Button variant="outline" onClick={onLogout} className="rounded-full bg-white pointer-coarse:h-11 max-sm:hidden">
             <LogOut />
             Log out
           </Button>
           <DropdownMenu.Root>
             <DropdownMenu.Trigger asChild>
-              <Button variant="ghost" size="icon" className="size-11 sm:hidden" aria-label="More">
+              <Button variant="ghost" size="icon" className="size-11 rounded-full sm:hidden" aria-label="More">
                 <Ellipsis />
               </Button>
             </DropdownMenu.Trigger>
@@ -56,11 +47,11 @@ export function SiteHeader({ onNewChat, onLogout }: HeaderProps) {
               <DropdownMenu.Content
                 align="end"
                 sideOffset={6}
-                className="z-30 min-w-40 rounded-lg border bg-popover p-1 text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+                className="z-30 min-w-40 rounded-2xl border bg-popover p-1 text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
               >
                 <DropdownMenu.Item
                   onSelect={onLogout}
-                  className="flex h-11 cursor-pointer items-center gap-2 rounded-md px-3 text-sm outline-none data-[highlighted]:bg-accent"
+                  className="flex h-11 cursor-pointer items-center gap-2 rounded-xl px-3 text-sm outline-none data-[highlighted]:bg-accent"
                 >
                   <LogOut className="size-4" />
                   Log out
@@ -100,7 +91,7 @@ export function SiteFooter() {
                 side="top"
                 sideOffset={8}
                 collisionPadding={16}
-                className="z-30 w-80 max-w-[calc(100vw-2rem)] rounded-lg border bg-popover p-4 text-sm leading-6 text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=open]:fade-in-0"
+                className="z-30 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border bg-popover p-4 text-sm leading-6 text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=open]:fade-in-0"
               >
                 <p className="font-medium">Privacy</p>
                 <ul className="mt-2 list-disc space-y-1 pl-4 text-muted-foreground">
