@@ -9,9 +9,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "InsuranceRAG: Ontario auto insurance, answered from the law",
-  description:
-    "Ask about Ontario auto insurance and get a short answer with the provisions it rests on, or a refusal.",
+  title: "Coverage",
+  description: "Ontario auto insurance rules, in plain words.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Composer } from "@/components/ask-form";
 import { SiteFooter, SiteHeader } from "@/components/site";
 import { EmptyChat, LimitsNotice, Thread, type Turn } from "@/components/thread";
 import { useCountdown, useElapsed } from "@/hooks/use-seconds";
 import { ask, AskError } from "@/lib/api";
+import { takePending } from "@/lib/pending";
 
 const LANDING_URL = process.env.NEXT_PUBLIC_LANDING_URL || "/";
 
@@ -38,6 +39,14 @@ export default function Home() {
       if (error.retryAfter) setRetryUntil(Date.now() + error.retryAfter * 1000);
     }
   }
+
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const question = takePending();
+    if (question) onAsk(question);
+  }, []);
 
   function clear() {
     inflight.current?.abort();
