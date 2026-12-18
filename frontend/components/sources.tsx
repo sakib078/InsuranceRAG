@@ -51,7 +51,7 @@ export function Sources({ citations, idPrefix, open, onOpenChange }: Props) {
                   href={c.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-primary hover:underline max-sm:min-h-11"
+                  className="inline-flex items-center gap-1 font-medium text-primary hover:underline pointer-coarse:min-h-11 max-sm:min-h-11"
                 >
                   Read the full rule <ExternalLink className="size-3" />
                 </a>

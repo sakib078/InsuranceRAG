@@ -28,7 +28,7 @@ export function WebResults({ web }: { web: WebBlock }) {
               href={r.url}
               target="_blank"
               rel="noreferrer nofollow"
-              className="inline-block py-1 font-medium text-primary hover:underline"
+              className="inline-block py-1 font-medium text-primary hover:underline pointer-coarse:py-2.5 max-sm:py-2.5"
             >
               {r.title}
             </a>

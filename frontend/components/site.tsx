@@ -34,11 +34,15 @@ export function SiteHeader({ onNewChat, onLogout }: HeaderProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <Button variant="ghost" onClick={onNewChat} className="max-sm:size-11 max-sm:px-0">
+          <Button
+            variant="ghost"
+            onClick={onNewChat}
+            className="pointer-coarse:h-11 max-sm:size-11 max-sm:px-0"
+          >
             <SquarePen />
             <span className="max-sm:sr-only">New chat</span>
           </Button>
-          <Button variant="outline" onClick={onLogout} className="max-sm:hidden">
+          <Button variant="outline" onClick={onLogout} className="pointer-coarse:h-11 max-sm:hidden">
             <LogOut />
             Log out
           </Button>
@@ -71,52 +75,55 @@ export function SiteHeader({ onNewChat, onLogout }: HeaderProps) {
 }
 
 const LINK =
-  "inline-flex items-center rounded-sm py-2 underline-offset-4 hover:text-foreground hover:underline max-sm:min-h-11";
-const Dot = () => (
-  <span aria-hidden className="text-muted-foreground/50">
+  "inline-flex items-center justify-center rounded-sm py-2 underline-offset-4 hover:text-foreground hover:underline pointer-coarse:min-h-11 pointer-coarse:min-w-11 max-sm:min-h-11 max-sm:min-w-11";
+const Dot = ({ className = "" }: { className?: string }) => (
+  <span aria-hidden className={`text-muted-foreground/50 ${className}`}>
     ·
   </span>
 );
 
-/** One line: the two required statements, a Privacy panel, and the source link. */
+/** One line on wide screens, two on phones: the required statements, then Privacy and source. */
 export function SiteFooter() {
   return (
     <footer className="mx-auto w-full max-w-3xl px-4 pt-4">
       <p className="flex flex-wrap items-center justify-center gap-x-2 text-center text-xs text-muted-foreground">
-        <span>Not legal or insurance advice</span>
+        <span className="sm:hidden">Not advice</span>
+        <span className="max-sm:hidden">Not legal or insurance advice</span>
         <Dot />
         <span>Not an official version of the law</span>
-        <Dot />
-        <Popover.Root>
-          <Popover.Trigger className={LINK}>Privacy</Popover.Trigger>
-          <Popover.Portal>
-            <Popover.Content
-              side="top"
-              sideOffset={8}
-              collisionPadding={16}
-              className="z-30 w-80 max-w-[calc(100vw-2rem)] rounded-lg border bg-popover p-4 text-sm leading-6 text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=open]:fade-in-0"
-            >
-              <p className="font-medium">Privacy</p>
-              <ul className="mt-2 list-disc space-y-1 pl-4 text-muted-foreground">
-                <li>
-                  Names, policy and claim numbers and other personal details are removed before
-                  your question reaches Google Vertex AI, which runs on a global endpoint.
-                </li>
-                <li>Request logs are kept for 30 days, then deleted.</li>
-                <li>Your chat is not saved: reloading the page clears it.</li>
-              </ul>
-            </Popover.Content>
-          </Popover.Portal>
-        </Popover.Root>
-        <Dot />
-        <a
-          href="https://github.com/sakib078/InsuranceRAG"
-          target="_blank"
-          rel="noreferrer"
-          className={LINK}
-        >
-          Source code
-        </a>
+        <Dot className="max-sm:hidden" />
+        <span className="flex items-center justify-center gap-x-2 max-sm:basis-full">
+          <Popover.Root>
+            <Popover.Trigger className={LINK}>Privacy</Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Content
+                side="top"
+                sideOffset={8}
+                collisionPadding={16}
+                className="z-30 w-80 max-w-[calc(100vw-2rem)] rounded-lg border bg-popover p-4 text-sm leading-6 text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=open]:fade-in-0"
+              >
+                <p className="font-medium">Privacy</p>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-muted-foreground">
+                  <li>
+                    Names, policy and claim numbers and other personal details are removed before
+                    your question reaches Google Vertex AI, which runs on a global endpoint.
+                  </li>
+                  <li>Request logs are kept for 30 days, then deleted.</li>
+                  <li>Your chat is not saved: reloading the page clears it.</li>
+                </ul>
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
+          <Dot />
+          <a
+            href="https://github.com/sakib078/InsuranceRAG"
+            target="_blank"
+            rel="noreferrer"
+            className={LINK}
+          >
+            Source code
+          </a>
+        </span>
       </p>
     </footer>
   );

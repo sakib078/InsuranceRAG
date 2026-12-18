@@ -48,7 +48,7 @@ export function Composer({ busy, waitSeconds, onAsk }: Props) {
                 submit();
               }
             }}
-            placeholder="Ask a question about Ontario auto insurance"
+            placeholder="Ask a question"
             className="max-h-40 min-h-11 flex-1 resize-none border-0 bg-transparent px-2 py-2.5 text-base shadow-none focus-visible:ring-0 md:text-base"
           />
           <Button
@@ -69,8 +69,11 @@ export function Composer({ busy, waitSeconds, onAsk }: Props) {
         </div>
         <div className="mt-1.5 flex items-start justify-between gap-3 px-1 text-xs leading-5 text-muted-foreground">
           <p>
-            Each question is answered on its own, so include the details each time. Leave out
-            names and policy or claim numbers.
+            <span className="sm:hidden">Each question is answered on its own. No personal details.</span>
+            <span className="max-sm:hidden">
+              Each question is answered on its own, so include the details each time. Leave out
+              names and policy or claim numbers.
+            </span>
           </p>
           {question.length > 0 && (
             <span className="shrink-0 tabular-nums">
