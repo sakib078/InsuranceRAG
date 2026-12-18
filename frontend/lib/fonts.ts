@@ -1,6 +1,6 @@
 import { Instrument_Serif, JetBrains_Mono, Manrope } from "next/font/google";
 
-/** The landing page's three fonts, bundled at build; apply `fontVariables` on a wrapper. */
+/** The three fonts, bundled at build; `fontVariables` goes on <html> in the root layout. */
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
 const instrument = Instrument_Serif({
   subsets: ["latin"],

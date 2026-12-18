@@ -1,12 +1,12 @@
 import { AskBox } from "@/components/landing/ask-box";
 
-/** A white card floating beside the hero: one rule the tool found. */
+/** A frosted card floating beside the hero: one rule the tool found. */
 function FoundCard() {
   return (
     <div className="flex justify-center lg:justify-end">
       <div className="w-full max-w-[320px] -rotate-4 motion-safe:animate-[float-card_8s_ease-in-out_infinite]">
-        <div className="rounded-[26px] bg-white p-6 shadow-[0_40px_72px_-32px_rgba(10,10,10,0.45)]">
-          <span className="inline-block rounded-full bg-sun px-3 py-1 font-mono text-[10px] font-medium tracking-[0.14em] uppercase">
+        <div className="rounded-[26px] border border-white/60 bg-white/45 p-6 shadow-[0_32px_64px_-36px_rgba(10,10,10,0.35),inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-xl">
+          <span className="inline-block rounded-full bg-sun px-3 py-1 font-mono text-[10px] font-medium tracking-[0.14em] uppercase ring-1 ring-ink/10">
             Found · s. 31
           </span>
           <p className="mt-4 font-serif text-[24px] leading-[1.2] tracking-[-0.01em] italic">

@@ -27,7 +27,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  /* Landing page palette and fonts (landing_draft/Coverage Landing Page.dc.html) */
+  /* Landing page palette and fonts (see the landing page reference in docs/README.md) */
   --color-sun: #fde047;
   --color-cream: #fdf8ec;
   --color-ink: #0a0a0a;
@@ -36,6 +36,7 @@
   --color-sand: #efe4cb;
   --color-stone: #57524a;
   --color-pebble: #6b6353;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-manrope), system-ui, sans-serif;
   --font-serif: var(--font-instrument), Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
@@ -52,25 +53,26 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.985 0.002 250);
-  --foreground: oklch(0.18 0.02 255);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.02 255);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.02 255);
-  --primary: oklch(0.36 0.09 255);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.96 0.01 250);
-  --secondary-foreground: oklch(0.25 0.04 255);
-  --muted: oklch(0.96 0.01 250);
-  --muted-foreground: oklch(0.5 0.02 255);
-  --accent: oklch(0.95 0.02 250);
-  --accent-foreground: oklch(0.25 0.04 255);
+  /* The landing page palette: cream page, white cards, yellow actions, gold accents */
+  --radius: 1.25rem;
+  --background: #fdf8ec;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #fde047;
+  --primary-foreground: #0a0a0a;
+  --secondary: #f6efdd;
+  --secondary-foreground: #0a0a0a;
+  --muted: #f6efdd;
+  --muted-foreground: #6b6353;
+  --accent: #fbf3dc;
+  --accent-foreground: #0a0a0a;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.91 0.01 250);
-  --input: oklch(0.91 0.01 250);
-  --ring: oklch(0.6 0.08 255);
+  --border: #efe4cb;
+  --input: #e6e1d8;
+  --ring: #d9b94a;
 }
 
 @layer base {

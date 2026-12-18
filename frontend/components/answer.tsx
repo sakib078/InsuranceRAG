@@ -10,23 +10,24 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { WebResults } from "@/components/web-results";
 import { REFUSED } from "@/lib/copy";
+import { CARD, LABEL } from "@/lib/styles";
 import type { AnswerState, AskResponse } from "@/lib/types";
 
 const STATES: Record<AnswerState, { label: string; icon: typeof BookCheck; tone: string }> = {
   answered: {
     label: "Answer found",
     icon: BookCheck,
-    tone: "border-emerald-200 bg-emerald-50 text-emerald-800",
+    tone: "border-transparent bg-sun text-ink",
   },
   refused: {
     label: "No answer in these rules",
     icon: SearchX,
-    tone: "border-amber-200 bg-amber-50 text-amber-800",
+    tone: "border-sand bg-cream text-gold",
   },
   stopped: {
     label: "Can't help with this",
     icon: ShieldAlert,
-    tone: "border-slate-200 bg-slate-100 text-slate-700",
+    tone: "border-sand bg-secondary text-pebble",
   },
 };
 
@@ -48,9 +49,9 @@ export function Answer({ result }: { result: AskResponse }) {
   }
 
   return (
-    <Card className="gap-4 py-5 animate-in fade-in-0 slide-in-from-bottom-2 duration-300 sm:gap-6 sm:py-6">
+    <Card className={`${CARD} gap-4 py-5 animate-in fade-in-0 slide-in-from-bottom-2 duration-300 sm:gap-6 sm:py-6`}>
       <CardHeader className="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 sm:px-6">
-        <Badge variant="outline" className={tone}>
+        <Badge variant="outline" className={`${LABEL} rounded-full px-2.5 py-1 ${tone}`}>
           <Icon /> {label}
         </Badge>
         {result.state === "answered" && rules > 0 && (

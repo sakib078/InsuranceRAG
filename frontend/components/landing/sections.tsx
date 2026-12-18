@@ -3,10 +3,9 @@ import type { ReactNode } from "react";
 
 import { AskBox } from "@/components/landing/ask-box";
 import { Reveal } from "@/components/landing/reveal";
+import { CARD } from "@/lib/styles";
 
 const REPO = "https://github.com/sakib078/InsuranceRAG";
-const CARD =
-  "rounded-[26px] border border-sand/70 bg-white shadow-[0_24px_48px_-32px_rgba(143,110,0,0.28)]";
 
 function Chapter({ n, label }: { n: string; label: string }) {
   return (

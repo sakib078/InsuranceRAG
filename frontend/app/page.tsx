@@ -4,7 +4,6 @@ import { LandingFooter } from "@/components/landing/footer";
 import { Hero } from "@/components/landing/hero";
 import { LandingNav } from "@/components/landing/nav";
 import { ClosingCta, HowItWorks, Results, WhatYouGet } from "@/components/landing/sections";
-import { fontVariables } from "@/lib/fonts";
 
 export const metadata: Metadata = {
   title: "Coverage: Ontario auto insurance rules, in plain words",
@@ -14,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function Landing() {
   return (
-    <div className={`${fontVariables} min-h-dvh bg-cream font-display text-ink antialiased`}>
+    <div className="min-h-dvh bg-cream font-display text-ink antialiased">
       <LandingNav />
       <main>
         <Hero />

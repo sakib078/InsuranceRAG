@@ -32,7 +32,7 @@ export function AnswerText({ text, citations, onCite }: Props) {
             onClick={() => onCite(hit)}
             title={citations[hit].locator}
             aria-label={`Source ${hit + 1}: ${citations[hit].locator}`}
-            className="relative mx-0.5 inline-flex h-5 min-w-5 -translate-y-px after:absolute after:-inset-3 after:content-[''] items-center justify-center rounded-md bg-primary/10 px-1.5 align-middle text-xs font-semibold text-primary transition hover:bg-primary hover:text-primary-foreground"
+            className="relative mx-0.5 inline-flex h-5 min-w-5 -translate-y-px after:absolute after:-inset-3 after:content-[''] items-center justify-center rounded-full bg-sun/70 px-1.5 align-middle font-mono text-[11px] font-medium text-ink transition hover:bg-sun"
           >
             {hit + 1}
           </button>,

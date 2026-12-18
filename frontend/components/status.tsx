@@ -4,11 +4,12 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AskError } from "@/lib/api";
+import { CARD } from "@/lib/styles";
 
 /** Shown while the agent runs: an honest timer, no fake progress steps. */
 export function Loading({ seconds }: { seconds: number }) {
   return (
-    <Card className="py-5 sm:py-6">
+    <Card className={`${CARD} py-5 sm:py-6`}>
       <CardContent className="space-y-4 px-4 sm:px-6">
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" />
