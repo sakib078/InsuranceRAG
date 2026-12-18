@@ -26,6 +26,29 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  /* Landing page palette and fonts (landing_draft/Coverage Landing Page.dc.html) */
+  --color-sun: #fde047;
+  --color-cream: #fdf8ec;
+  --color-ink: #0a0a0a;
+  --color-gold: #8f6e00;
+  --color-gold-soft: #d9b94a;
+  --color-sand: #efe4cb;
+  --color-stone: #57524a;
+  --color-pebble: #6b6353;
+  --font-display: var(--font-manrope), system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+@keyframes float-card {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
 }
 
 :root {
