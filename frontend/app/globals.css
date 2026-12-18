@@ -27,7 +27,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  /* Landing page palette and fonts (landing_draft/Coverage Landing Page.dc.html) */
+  /* Landing page palette and fonts (see the landing page reference in docs/README.md) */
   --color-sun: #fde047;
   --color-cream: #fdf8ec;
   --color-ink: #0a0a0a;
