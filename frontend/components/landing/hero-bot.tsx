@@ -23,7 +23,7 @@ export function HeroBot() {
         <div className="relative size-[116px] rotate-[-6deg] rounded-[32px] bg-white shadow-[0_28px_48px_-24px_rgba(10,10,10,0.45)]">
           <span className="absolute -top-4 left-1/2 h-4 w-0.5 -translate-x-1/2 rounded-full bg-ink/50" />
           <span className="absolute -top-6 left-1/2 size-3.5 -translate-x-1/2 rounded-full bg-gold ring-2 ring-white" />
-          <div className="absolute inset-x-0 top-[36px] flex justify-center gap-7 motion-safe:animate-[cv-blink_5s_ease-in-out_2s_infinite]">
+          <div className="absolute inset-x-0 top-[36px] flex justify-center gap-7 motion-safe:animate-[cv-blink_3.5s_ease-in-out_1.5s_infinite]">
             <span className="size-2.5 rounded-full bg-ink" />
             <span className="size-2.5 rounded-full bg-ink" />
           </div>
