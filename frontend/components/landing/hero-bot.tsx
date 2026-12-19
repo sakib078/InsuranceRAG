@@ -5,7 +5,7 @@ const LINES = [88, 72, 84, null, 66, 78, 52];
 export function HeroBot() {
   return (
     <div aria-hidden className="relative mx-auto h-[300px] w-full max-w-[340px] lg:mr-0">
-      <div className="absolute top-10 right-0 w-[58%] rotate-[5deg] rounded-[22px] border border-white/70 bg-white/85 p-5 shadow-[0_32px_64px_-36px_rgba(10,10,10,0.35),inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-xl">
+      <div className="absolute top-10 right-0 w-[58%] rotate-[5deg] rounded-[22px] bg-white/85 p-5 shadow-[0_32px_64px_-36px_rgba(10,10,10,0.35)]">
         <div className="space-y-3">
           {LINES.map((width, i) =>
             width === null ? (
